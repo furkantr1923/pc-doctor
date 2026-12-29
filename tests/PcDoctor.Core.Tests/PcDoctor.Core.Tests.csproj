@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Kısa testlerde iptal belirteci taşımaya gerek yok (yalnızca üslup uyarısı). -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <ProjectReference Include="..\..\src\PcDoctor.Core\PcDoctor.Core.csproj" />
+    <Using Include="Xunit" />
+    <Content Include="..\..\src\PcDoctor.App\Assets\Fonts\*.ttf" LinkBase="Fonts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

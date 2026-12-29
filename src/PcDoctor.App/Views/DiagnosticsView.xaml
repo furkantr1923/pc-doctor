@@ -1,0 +1,49 @@
+<UserControl x:Class="PcDoctor.App.Views.DiagnosticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <ListBox Style="{StaticResource Tabs}" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab}"/>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel>
+        <DockPanel Margin="0,0,0,6">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><ComboBox ItemsSource="{Binding Filters}" SelectedIndex="{Binding Filter}" MinWidth="120" Margin="0,0,10,0"/><c:Btn Style="{StaticResource Primary}" Icon="Scan" Content="Tam tarama" Command="{Binding ScanCommand}" IsEnabled="{Binding IsIdle}"/></StackPanel>
+          <StackPanel><TextBlock Style="{StaticResource H2}" Text="{Binding Header}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Counts}" Margin="0,2,0,0"/></StackPanel>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Findings}" ItemTemplate="{StaticResource FindingRow}"/>
+      </StackPanel></Border>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <TextBlock Style="{StaticResource Muted}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,0,14" Text="Bunlar Windows'un kendi onarım araçlarıdır. Her biri başlamadan önce ne yapacağını anlatır ve yönetici izni ister. Çökme, açılmayan Windows özellikleri ya da başarısız güncellemeler yaşıyorsan yukarıdan aşağıya doğru ilerle."/>
+      <c:AutoGrid MinItemWidth="330" MaxColumns="2" IsEnabled="{Binding IsIdle}">
+        <Border Style="{StaticResource Card}"><DockPanel LastChildFill="True"><c:Btn DockPanel.Dock="Bottom" Icon="Search" Content="Denetle" Command="{Binding ToolCommand}" CommandParameter="sfc" Margin="0,14,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="1. Sistem dosyalarını denetle"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="SFC korunan Windows dosyalarını denetler, hiçbir şeyi değiştirmez."/></StackPanel></DockPanel></Border>
+        <Border Style="{StaticResource Card}"><DockPanel><c:Btn DockPanel.Dock="Bottom" Icon="Search" Content="Denetle" Command="{Binding ToolCommand}" CommandParameter="dism" Margin="0,14,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="2. Bileşen deposunu denetle"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="SFC'nin onarımda kullandığı kaynağın sağlam olduğunu doğrular."/></StackPanel></DockPanel></Border>
+        <Border Style="{StaticResource Card}"><DockPanel><c:Btn DockPanel.Dock="Bottom" Icon="Wrench" Content="Onar" Command="{Binding ToolCommand}" CommandParameter="dism-fix" Margin="0,14,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="3. Bileşen deposunu onar"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="Yalnızca 2. adım sorun bulduysa. Windows Update'ten indirir."/></StackPanel></DockPanel></Border>
+        <Border Style="{StaticResource Card}"><DockPanel><c:Btn DockPanel.Dock="Bottom" Icon="Wrench" Content="Onar" Command="{Binding ToolCommand}" CommandParameter="sfc-fix" Margin="0,14,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="4. Sistem dosyalarını onar"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="Yalnızca 1. adım sorun bulduysa. Bozuk dosyaları sağlamlarıyla değiştirir."/></StackPanel></DockPanel></Border>
+      </c:AutoGrid>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Visibility="{Binding ToolResult, Converter={StaticResource ShowIf}}"><DockPanel><c:Icon Kind="{Binding ToolSeverity, Converter={StaticResource SeverityIcon}}" Foreground="{Binding ToolSeverity, Converter={StaticResource SeverityBrush}}" Margin="0,0,12,0"/><TextBlock Style="{StaticResource Strong}" Text="{Binding ToolResult}"/></DockPanel></Border>
+      <TextBox Style="{StaticResource Console}" Text="{Binding Console, Mode=OneWay}" Height="230" Margin="0,14,0,0" Visibility="{Binding Console, Converter={StaticResource ShowIf}}"/>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="2"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel>
+        <DockPanel Margin="0,0,0,10"><c:Btn DockPanel.Dock="Right" Icon="Refresh" Content="Yenile" Command="{Binding LoadEventsCommand}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding EventNote}" VerticalAlignment="Center"/></DockPanel>
+        <DataGrid ItemsSource="{Binding Events}"><DataGrid.Columns>
+          <DataGridTextColumn Header="Kaynak" Binding="{Binding Provider}" Width="1.5*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Kod" Binding="{Binding Id}" Width="64" ElementStyle="{StaticResource CellNum}"/><DataGridTextColumn Header="Sayı" Binding="{Binding Count}" Width="64" ElementStyle="{StaticResource CellNum}"/>
+          <DataGridTextColumn Header="Son görülme" Binding="{Binding Last, Converter={StaticResource Date}, ConverterParameter=saat}" SortMemberPath="Last" Width="130" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Windows açıklaması" Binding="{Binding Message}" Width="3*" ElementStyle="{StaticResource CellMuted}"/>
+        </DataGrid.Columns></DataGrid>
+      </StackPanel></Border>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="3"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel>
+        <DockPanel Margin="0,0,0,10"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><CheckBox Content="Windows hizmetlerini gizle" IsChecked="{Binding OnlyThirdParty}" Margin="16,0" VerticalAlignment="Center"/><c:Btn Icon="External" Content="Hizmetler" Command="{Binding OpenActionCommand}" CommandParameter="services"/></StackPanel><TextBlock Style="{StaticResource Muted}" Text="{Binding ServiceNote}" VerticalAlignment="Center"/></DockPanel>
+        <DataGrid ItemsSource="{Binding Services}"><DataGrid.Columns>
+          <DataGridTextColumn Header="Hizmet" Binding="{Binding DisplayName}" Width="2*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Durum" Binding="{Binding State}" Width="110" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Başlatma" Binding="{Binding StartMode}" Width="150" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Program" Binding="{Binding Path}" Width="2*" ElementStyle="{StaticResource CellMuted}"/>
+        </DataGrid.Columns></DataGrid>
+      </StackPanel></Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

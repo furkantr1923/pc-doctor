@@ -1,0 +1,83 @@
+<UserControl x:Class="PcDoctor.App.Views.CleanupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <ListBox Style="{StaticResource Tabs}" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab}"/>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel><TextBlock Style="{StaticResource Muted}" Text="Seçili temizlik"/><TextBlock Style="{StaticResource Readout}" FontSize="36" Text="{Binding Total}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding TotalDetail}"/>
+          <TextBlock Style="{StaticResource Strong}" Foreground="{DynamicResource Brush.Good}" Text="{Binding LastResult}" Margin="0,8,0,0" Visibility="{Binding LastResult, Converter={StaticResource ShowIf}}"/></StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" IsEnabled="{Binding IsIdle}"><c:Btn Icon="Search" Content="Tara" Command="{Binding ScanTempCommand}" Margin="0,0,10,0"/><c:Btn Style="{StaticResource Primary}" Icon="Trash" Content="Seçilenleri temizle" Command="{Binding CleanTempCommand}" IsEnabled="{Binding Scanned}"/></StackPanel>
+      </Grid></Border>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,8"><ItemsControl ItemsSource="{Binding Rows}"><ItemsControl.ItemTemplate><DataTemplate>
+        <Grid Margin="0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions>
+          <CheckBox Style="{StaticResource Tick}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding Locked, Converter={x:Static c:Not.Instance}}" VerticalAlignment="Top" Margin="0,2,4,0"/>
+          <StackPanel Grid.Column="1"><TextBlock Style="{StaticResource Strong}" Text="{Binding Category.Title}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Category.Description}"/><TextBlock Style="{StaticResource Muted}" FontSize="12.5" Foreground="{DynamicResource Brush.Faint}" Text="{Binding Category.Reason}"/></StackPanel>
+          <StackPanel Grid.Column="2" HorizontalAlignment="Right"><TextBlock Style="{StaticResource Readout}" FontSize="18" Text="{Binding Size}" HorizontalAlignment="Right"/><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding Detail}" TextAlignment="Right"/></StackPanel>
+        </Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Border>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0"><DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><c:Btn Style="{StaticResource Quiet}" Content="İçine bak" Command="{Binding OpenBinCommand}" Margin="0,0,8,0"/><c:Btn Style="{StaticResource Danger}" Icon="Trash" Content="Boşalt" Command="{Binding EmptyBinCommand}" IsEnabled="{Binding RecycleBinFull}"/></StackPanel>
+        <StackPanel><TextBlock Style="{StaticResource H2}" Text="Geri Dönüşüm Kutusu"/><TextBlock Style="{StaticResource Muted}" Text="{Binding RecycleBin}"/></StackPanel></DockPanel></Border>
+      <Border Style="{StaticResource Note}" Margin="0,14,0,0" Visibility="{Binding IsElevated, Converter={StaticResource ShowIf}, ConverterParameter=ters}"><DockPanel><c:Btn DockPanel.Dock="Right" Icon="Admin" Content="Yönetici olarak aç" Command="{Binding RestartElevatedCommand}" Margin="14,0,0,0"/><TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Text="Windows'un kendi geçici klasörü yönetici izni ister. Diğer kategoriler için izne gerek yok."/></DockPanel></Border>
+      <Expander Margin="0,14,0,0" Foreground="{DynamicResource Brush.Muted}" Header="Atlanan dosyalar" Visibility="{Binding Skipped, Converter={StaticResource ShowIf}}"><ItemsControl ItemsSource="{Binding Skipped}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Expander>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel>
+        <DockPanel IsEnabled="{Binding IsIdle}"><c:Btn DockPanel.Dock="Right" Style="{StaticResource Primary}" Icon="Search" Content="Analiz et" Command="{Binding AnalyzeCommand}" Margin="10,0,0,0"/><c:Btn DockPanel.Dock="Right" Icon="FolderOpen" Content="Klasör seç" Command="{Binding PickFolderCommand}" Margin="10,0,0,0"/><TextBox Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}"/></DockPanel>
+        <TextBlock Style="{StaticResource Muted}" Text="{Binding AnalysisText}" Margin="0,10,0,0"/>
+      </StackPanel></Border>
+      <StackPanel Visibility="{Binding Analysis, Converter={StaticResource ShowIf}}">
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Style="{StaticResource H2}" Text="Dosya türleri" Margin="0,0,0,8"/>
+          <ItemsControl ItemsSource="{Binding Types}"><ItemsControl.ItemTemplate><DataTemplate><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/><ColumnDefinition Width="90"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Text}" Text="{Binding Name}"/><ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Foreground="{DynamicResource Trace.Gpu}" VerticalAlignment="Center"/><TextBlock Grid.Column="2" Style="{StaticResource CellNum}" Foreground="{DynamicResource Brush.Ink}" Text="{Binding Size}" HorizontalAlignment="Right"/><TextBlock Grid.Column="3" Style="{StaticResource Muted}" Text="{Binding Count}" HorizontalAlignment="Right"/>
+          </Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Style="{StaticResource H2}" Text="En büyük dosyalar" Margin="0,0,0,8"/><DataGrid ItemsSource="{Binding Analysis.LargeFiles}" MaxHeight="360"><DataGrid.Columns>
+            <DataGridTextColumn Header="Ad" Binding="{Binding Name}" Width="2*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Boyut" Binding="{Binding Size, Converter={StaticResource Bytes}}" SortMemberPath="Size" Width="90" ElementStyle="{StaticResource CellNum}"/><DataGridTextColumn Header="Değiştirilme" Binding="{Binding LastWrite, Converter={StaticResource Date}}" SortMemberPath="LastWrite" Width="105" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Klasör" Binding="{Binding Folder}" Width="3*" ElementStyle="{StaticResource CellMuted}"/>
+            <DataGridTemplateColumn Width="86"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><c:Btn Style="{StaticResource Quiet}" Icon="FolderOpen" ToolTip="Klasörde göster" Command="{Binding DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Path}"/><c:Btn Style="{StaticResource Quiet}" Icon="Trash" ToolTip="Geri Dönüşüm Kutusu'na taşı" Command="{Binding DataContext.RecycleFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns></DataGrid></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Style="{StaticResource H2}" Text="En büyük klasörler" Margin="0,0,0,8"/><DataGrid ItemsSource="{Binding Analysis.LargeFolders}" MaxHeight="320"><DataGrid.Columns>
+            <DataGridTextColumn Header="Klasör" Binding="{Binding Path}" Width="*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Boyut" Binding="{Binding Size, Converter={StaticResource Bytes}}" SortMemberPath="Size" Width="100" ElementStyle="{StaticResource CellNum}"/><DataGridTextColumn Header="Dosya" Binding="{Binding FileCount}" Width="80" ElementStyle="{StaticResource CellNum}"/>
+            <DataGridTemplateColumn Width="50"><DataGridTemplateColumn.CellTemplate><DataTemplate><c:Btn Style="{StaticResource Quiet}" Icon="FolderOpen" ToolTip="Aç" Command="{Binding DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Path}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns></DataGrid></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Style="{StaticResource H2}" Text="Eski dosyalar"/><TextBlock Style="{StaticResource Muted}" Text="Bir yıldan uzun süredir değişmemiş, 10 MB'tan büyük dosyalar. Eski olması gereksiz olduğu anlamına gelmez." Margin="0,2,0,8"/><DataGrid ItemsSource="{Binding Analysis.OldFiles}" MaxHeight="320"><DataGrid.Columns>
+            <DataGridTextColumn Header="Ad" Binding="{Binding Name}" Width="2*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Boyut" Binding="{Binding Size, Converter={StaticResource Bytes}}" SortMemberPath="Size" Width="90" ElementStyle="{StaticResource CellNum}"/><DataGridTextColumn Header="Değiştirilme" Binding="{Binding LastWrite, Converter={StaticResource Date}}" SortMemberPath="LastWrite" Width="105" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Klasör" Binding="{Binding Folder}" Width="3*" ElementStyle="{StaticResource CellMuted}"/>
+            <DataGridTemplateColumn Width="86"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><c:Btn Style="{StaticResource Quiet}" Icon="FolderOpen" ToolTip="Klasörde göster" Command="{Binding DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Path}"/><c:Btn Style="{StaticResource Quiet}" Icon="Trash" ToolTip="Geri Dönüşüm Kutusu'na taşı" Command="{Binding DataContext.RecycleFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns></DataGrid></StackPanel></Border>
+      </StackPanel>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="2"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel>
+        <DockPanel IsEnabled="{Binding IsIdle}"><c:Btn DockPanel.Dock="Right" Style="{StaticResource Primary}" Icon="Files" Content="Kopyaları bul" Command="{Binding FindDuplicatesCommand}" Margin="10,0,0,0"/><c:Btn DockPanel.Dock="Right" Icon="FolderOpen" Content="Klasör seç" Command="{Binding PickFolderCommand}" Margin="10,0,0,0"/><TextBox Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}"/></DockPanel>
+        <TextBlock Style="{StaticResource Muted}" Text="{Binding DuplicateText}" Margin="0,10,0,0"/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Visibility="{Binding Duplicates, Converter={StaticResource ShowIf}}"><StackPanel>
+        <WrapPanel Margin="0,0,0,10"><c:Btn Content="En eskisi kalsın, diğerlerini seç" Command="{Binding SelectExtraCopiesCommand}" Margin="0,0,10,0"/><c:Btn Style="{StaticResource Danger}" Icon="Trash" Content="Seçilenleri kutuya taşı" Command="{Binding RecycleDuplicatesCommand}"/></WrapPanel>
+        <DataGrid ItemsSource="{Binding Duplicates}"><DataGrid.Columns>
+          <DataGridTemplateColumn Width="44"><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox Style="{StaticResource Tick}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          <DataGridTextColumn Header="Grup" Binding="{Binding Name}" Width="80" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Dosya" Binding="{Binding File.Name}" Width="1.5*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Boyut" Binding="{Binding File.Size, Converter={StaticResource Bytes}}" SortMemberPath="File.Size" Width="90" ElementStyle="{StaticResource CellNum}"/><DataGridTextColumn Header="Değiştirilme" Binding="{Binding File.LastWrite, Converter={StaticResource Date}}" Width="105" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Klasör" Binding="{Binding File.Folder}" Width="2.5*" ElementStyle="{StaticResource CellMuted}"/>
+        </DataGrid.Columns></DataGrid></StackPanel></Border>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="3"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel>
+        <DockPanel><c:Btn DockPanel.Dock="Right" Icon="External" Content="Windows Uygulamalar" Command="{Binding OpenActionCommand}" CommandParameter="ms-settings:appsfeatures" Margin="10,0,0,0"/><TextBox Tag="Uygulama ya da yayıncı ara" Text="{Binding AppSearch, UpdateSourceTrigger=PropertyChanged}"/></DockPanel>
+        <TextBlock Style="{StaticResource Muted}" Text="{Binding AppText}" Margin="0,10"/>
+        <DataGrid ItemsSource="{Binding Apps}" MaxHeight="520"><DataGrid.Columns>
+          <DataGridTextColumn Header="Uygulama" Binding="{Binding Name}" Width="2.4*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Yayıncı" Binding="{Binding Publisher}" Width="1.6*" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Sürüm" Binding="{Binding Version}" Width="110" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Boyut" Binding="{Binding Size, Converter={StaticResource Bytes}}" SortMemberPath="Size" Width="90" ElementStyle="{StaticResource CellNum}"/><DataGridTextColumn Header="Kurulum" Binding="{Binding InstallDate, Converter={StaticResource Date}}" SortMemberPath="InstallDate" Width="100" ElementStyle="{StaticResource CellMuted}"/>
+          <DataGridTemplateColumn Width="86"><DataGridTemplateColumn.CellTemplate><DataTemplate><c:Btn Style="{StaticResource Quiet}" Content="Kaldır" Command="{Binding DataContext.UninstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        </DataGrid.Columns></DataGrid>
+      </StackPanel></Border>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="4"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel>
+        <TextBlock Style="{StaticResource Muted}" Text="Henüz temizlik yapılmadı." Visibility="{Binding History, Converter={StaticResource ShowIf}, ConverterParameter=ters}"/>
+        <DataGrid ItemsSource="{Binding History}" Visibility="{Binding History, Converter={StaticResource ShowIf}}"><DataGrid.Columns><DataGridTextColumn Header="Tarih" Binding="{Binding Time, Converter={StaticResource Date}, ConverterParameter=saat}" SortMemberPath="Time" Width="140" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="İşlem" Binding="{Binding Title}" Width="1.5*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Ayrıntı" Binding="{Binding Detail}" Width="2*" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Boyut" Binding="{Binding Bytes, Converter={StaticResource Bytes}}" SortMemberPath="Bytes" Width="100" ElementStyle="{StaticResource CellNum}"/></DataGrid.Columns></DataGrid>
+      </StackPanel></Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

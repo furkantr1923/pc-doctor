@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <!-- Kısa testlerde iptal belirteci taşımaya gerek yok (yalnızca üslup uyarısı). -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <ProjectReference Include="..\..\src\PcDoctor.Windows\PcDoctor.Windows.csproj" />
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+    <Using Include="PcDoctor.Core.Common" />
+    <Using Include="PcDoctor.Core.Models" />
+    <Using Include="PcDoctor.Windows.Hardware" />
+    <Using Include="PcDoctor.Windows.Interop" />
+    <Using Include="PcDoctor.Windows.Services" />
+  </ItemGroup>
+</Project>

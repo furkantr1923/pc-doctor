@@ -1,0 +1,74 @@
+<UserControl x:Class="PcDoctor.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <!-- Hasta monitörü: gerçek ölçümler -->
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="288"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}" Padding="20,10">
+        <ItemsControl ItemsSource="{Binding Live.Vitals}">
+          <ItemsControl.ItemTemplate><DataTemplate>
+            <Grid Height="78" ToolTip="{Binding Note}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="104"/><ColumnDefinition/><ColumnDefinition Width="176"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Strong}" Text="{Binding Name}" Foreground="{Binding BrushKey, Converter={StaticResource BrushOf}}" VerticalAlignment="Center"/>
+              <c:TraceChart Grid.Column="1" Series="{Binding Trace}" Capacity="90" Margin="0,10" GridBrush="{DynamicResource Brush.Line}" LabelBrush="{DynamicResource Brush.Muted}"/>
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="18,0,0,0">
+                <TextBlock Text="{Binding Text}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Readout}"><Setter Property="FontSize" Value="30"/><Setter Property="Foreground" Value="{Binding BrushKey, Converter={StaticResource BrushOf}}"/>
+                  <Style.Triggers><DataTrigger Binding="{Binding Available}" Value="False"><Setter Property="FontSize" Value="17"/><Setter Property="Foreground" Value="{DynamicResource Brush.Faint}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding Note}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </Grid>
+          </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <Border Grid.Column="2" Style="{StaticResource Card}">
+        <StackPanel VerticalAlignment="Center">
+          <Grid Width="150" Height="150">
+            <c:RingGauge Value="{Binding Score}" Stroke="{Binding ScoreSeverity, Converter={StaticResource SeverityBrush}}" Track="{DynamicResource Brush.Line}"/>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource Readout}" FontSize="50" Text="{Binding ScoreText}" HorizontalAlignment="Center" LineHeight="50" LineStackingStrategy="BlockLineHeight"/>
+              <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="sağlık puanı" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Grid>
+          <TextBlock Style="{StaticResource Strong}" Text="{Binding ScoreSummary}" TextAlignment="Center" Margin="0,14,0,0"/>
+          <TextBlock Style="{StaticResource Muted}" FontSize="12.5" Text="{Binding LastScan}" TextAlignment="Center" Margin="0,3,0,14"/>
+          <c:Btn Style="{StaticResource Primary}" Icon="Scan" Content="Sistemi tara" HorizontalAlignment="Stretch" Command="{Binding FullScanCommand}" IsEnabled="{Binding IsIdle}"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Durum şeridi -->
+    <c:AutoGrid MinItemWidth="180" Margin="0,14,0,0">
+      <Border Style="{StaticResource Card}" Padding="16,13"><DockPanel DataContext="{Binding Live.CpuTemp}" ToolTip="{Binding Note}"><c:Icon Kind="Thermometer" Size="20" Margin="0,0,12,0" Foreground="{DynamicResource Trace.CpuTemp}"/><StackPanel><TextBlock Style="{StaticResource Muted}" FontSize="12.5" Text="İşlemci sıcaklığı"/><TextBlock Style="{StaticResource Strong}" Text="{Binding Text}"/></StackPanel></DockPanel></Border>
+      <Border Style="{StaticResource Card}" Padding="16,13"><DockPanel DataContext="{Binding Live.GpuTemp}" ToolTip="{Binding Note}"><c:Icon Kind="Thermometer" Size="20" Margin="0,0,12,0" Foreground="{DynamicResource Trace.GpuTemp}"/><StackPanel><TextBlock Style="{StaticResource Muted}" FontSize="12.5" Text="Ekran kartı sıcaklığı"/><TextBlock Style="{StaticResource Strong}" Text="{Binding Text}"/></StackPanel></DockPanel></Border>
+      <Border Style="{StaticResource Card}" Padding="16,13"><DockPanel><c:Icon Kind="HardDrive" Size="20" Margin="0,0,12,0" Foreground="{DynamicResource Trace.Disk}"/><StackPanel><TextBlock Style="{StaticResource Muted}" FontSize="12.5" Text="Depolama"/><TextBlock Style="{StaticResource Strong}" Text="{Binding Storage}"/></StackPanel></DockPanel></Border>
+      <Border Style="{StaticResource Card}" Padding="16,13"><DockPanel><c:Icon Kind="ShieldCheck" Size="20" Margin="0,0,12,0" Foreground="{Binding SecuritySeverity, Converter={StaticResource SeverityBrush}}"/><StackPanel><TextBlock Style="{StaticResource Muted}" FontSize="12.5" Text="Güvenlik"/><TextBlock Style="{StaticResource Strong}" Text="{Binding SecurityText}"/></StackPanel></DockPanel></Border>
+      <Border Style="{StaticResource Card}" Padding="16,13"><DockPanel><c:Icon Kind="Clock" Size="20" Margin="0,0,12,0" Foreground="{DynamicResource Brush.Muted}"/><StackPanel><TextBlock Style="{StaticResource Muted}" FontSize="12.5" Text="Açık kalma süresi"/><TextBlock Style="{StaticResource Strong}" Text="{Binding Live.Uptime}"/></StackPanel></DockPanel></Border>
+    </c:AutoGrid>
+
+    <Grid Margin="0,14,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="288"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource H2}" Text="İlgini bekleyenler" Margin="0,0,0,6"/>
+          <ItemsControl ItemsSource="{Binding Attention}" ItemTemplate="{StaticResource FindingRow}"/>
+          <TextBlock Style="{StaticResource Muted}" Text="Son taramada ilgilenmen gereken bir şey bulunmadı."><TextBlock.Visibility><MultiBinding Converter="{x:Static c:Quiet.Instance}"><Binding Path="HasScan"/><Binding Path="Attention.Count"/></MultiBinding></TextBlock.Visibility></TextBlock>
+          <TextBlock Style="{StaticResource Muted}" Text="Tarama sonuçları ve bakım önerileri burada görünür. “Sistemi tara” 14 denetimi yaklaşık bir dakikada çalıştırır, hiçbir şeyi değiştirmez." Visibility="{Binding HasScan, Converter={StaticResource ShowIf}, ConverterParameter=ters}"/>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource Card}">
+        <StackPanel IsEnabled="{Binding IsIdle}">
+          <TextBlock Style="{StaticResource H2}" Text="Hızlı işlemler" Margin="0,0,0,10"/>
+          <c:Btn Icon="Cleanup" Content="Hızlı temizlik" HorizontalAlignment="Stretch" Margin="0,0,0,8" Command="{Binding QuickCleanupCommand}"/>
+          <c:Btn Icon="Cpu" Content="Donanım taraması" HorizontalAlignment="Stretch" Margin="0,0,0,8" Command="{Binding HardwareScanCommand}"/>
+          <c:Btn Icon="ShieldCheck" Content="Güvenlik denetimi" HorizontalAlignment="Stretch" Margin="0,0,0,8" Command="{Binding SecurityScanCommand}"/>
+          <c:Btn Icon="Gauge" Content="Performans analizi" HorizontalAlignment="Stretch" Command="{Binding PerformanceScanCommand}"/>
+          <TextBlock Style="{StaticResource Strong}" Text="{Binding Windows}" Margin="0,18,0,0"/>
+          <TextBlock Style="{StaticResource Muted}" FontSize="12.5" Text="{Binding Machine}" Margin="0,3,0,0"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>

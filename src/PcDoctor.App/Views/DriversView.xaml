@@ -1,0 +1,27 @@
+<UserControl x:Class="PcDoctor.App.Views.DriversView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <Border Style="{StaticResource Card}"><DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding IsIdle}"><c:Btn Icon="Archive" Content="Yedekle" Command="{Binding BackupCommand}" Margin="0,0,10,0"/><c:Btn Icon="ArchiveRestore" Content="Yedekten yükle" Command="{Binding RestoreCommand}"/></StackPanel>
+      <c:Icon Kind="{Binding SummarySeverity, Converter={StaticResource SeverityIcon}}" Foreground="{Binding SummarySeverity, Converter={StaticResource SeverityBrush}}" Size="22" Margin="0,0,12,0"/>
+      <TextBlock Style="{StaticResource H2}" Text="{Binding Summary}" VerticalAlignment="Center"/>
+    </DockPanel></Border>
+    <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel>
+      <DockPanel Margin="0,0,0,10"><c:Btn DockPanel.Dock="Right" Icon="Refresh" ToolTip="Listeyi yenile" Command="{Binding LoadCommand}" IsEnabled="{Binding IsIdle}"/><CheckBox DockPanel.Dock="Right" Content="Yalnızca sorunlular" IsChecked="{Binding OnlyProblems}" Margin="18,0" VerticalAlignment="Center"/><TextBox Tag="Aygıt, üretici ya da tür ara" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/></DockPanel>
+      <DataGrid ItemsSource="{Binding Drivers}" MaxHeight="430"><DataGrid.Columns>
+        <DataGridTemplateColumn Width="40" SortMemberPath="Severity"><DataGridTemplateColumn.CellTemplate><DataTemplate><c:Icon Kind="{Binding Severity, Converter={StaticResource SeverityIcon}}" Foreground="{Binding Severity, Converter={StaticResource SeverityBrush}}" Size="16" ToolTip="{Binding Status}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="Aygıt" Binding="{Binding Device}" Width="2.4*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Üretici" Binding="{Binding Manufacturer}" Width="1.4*" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Sürüm" Binding="{Binding Version}" Width="125" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Tarih" Binding="{Binding Date, Converter={StaticResource Date}}" SortMemberPath="Date" Width="95" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Tür" Binding="{Binding Class}" Width="105" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="1.6*" ElementStyle="{StaticResource Cell}"/>
+      </DataGrid.Columns></DataGrid>
+      <TextBlock Style="{StaticResource Muted}" FontSize="12.5" Margin="0,10,0,0" Text="Microsoft'un temel sürücülerinin tarihi bilerek 2006 görünür; eski oldukları anlamına gelmez."/>
+    </StackPanel></Border>
+    <c:AutoGrid MinItemWidth="380" MaxColumns="2" Margin="0,14,0,0">
+      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource H2}" Text="Güncelleme durumu"/><TextBlock Style="{StaticResource Muted}" Text="{Binding UpdateText}" Margin="0,4,0,10"/>
+        <ItemsControl ItemsSource="{Binding Updates}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Style="{StaticResource Text}" Text="{Binding Title}" Margin="0,3"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <WrapPanel Margin="0,4,0,0"><c:Btn Icon="Search" Content="Windows Update'e sor" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding IsIdle}" Margin="0,0,10,0"/><c:Btn Style="{StaticResource Quiet}" Content="Windows Update'i aç" Command="{Binding OpenActionCommand}" CommandParameter="update"/></WrapPanel></StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource H2}" Text="Resmî indirme sayfaları"/><TextBlock Style="{StaticResource Muted}" Text="PC Doctor sürücü indirmez, kurmaz. Dizüstünde önce bilgisayar üreticisinin destek sayfasına bak." Margin="0,4,0,10"/>
+        <ItemsControl ItemsSource="{Binding Links}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><c:Btn Icon="External" Content="{Binding Title}" Margin="0,0,8,8" ToolTip="{Binding Url}" Command="{Binding DataContext.OpenActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Border>
+    </c:AutoGrid>
+  </StackPanel>
+</UserControl>

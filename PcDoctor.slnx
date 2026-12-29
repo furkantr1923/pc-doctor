@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PcDoctor.App/PcDoctor.App.csproj" />
+    <Project Path="src/PcDoctor.Core/PcDoctor.Core.csproj" />
+    <Project Path="src/PcDoctor.Windows/PcDoctor.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PcDoctor.Core.Tests/PcDoctor.Core.Tests.csproj" />
+    <Project Path="tests/PcDoctor.Windows.Tests/PcDoctor.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

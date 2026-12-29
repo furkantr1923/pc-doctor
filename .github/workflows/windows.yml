@@ -1,0 +1,62 @@
+name: Windows build & test
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: Unit tests (core)
+        run: dotnet run --project tests/PcDoctor.Core.Tests -c Release
+      - name: Tests against real Windows APIs
+        run: dotnet run --project tests/PcDoctor.Windows.Tests -c Release
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Publish, portable zip, installer
+        run: python build.py
+        env: { PYTHONUTF8: 1 }
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/PC-Doctor-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Setup exit code $($p.ExitCode)" }
+          if (!(Test-Path "$env:ProgramFiles\PC Doctor\PCDoctor.exe")) { throw 'App not installed' }
+      - name: Self-test the installed app
+        shell: pwsh
+        run: |
+          $out = "$env:RUNNER_TEMP\self-test"; New-Item -ItemType Directory $out | Out-Null
+          $p = Start-Process "$env:ProgramFiles\PC Doctor\PCDoctor.exe" -ArgumentList '--self-test', $out -PassThru
+          if (!$p.WaitForExit(900000)) { $p.Kill(); throw 'Self-test timed out' }
+          Get-Content "$out\sonuc.json" -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "Self-test exit code $($p.ExitCode)" }
+      - name: Uninstall silently
+        if: always()
+        shell: pwsh
+        run: |
+          Start-Process "$env:ProgramFiles\PC Doctor\Kaldir.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 8
+          if (Test-Path "$env:ProgramFiles\PC Doctor\PCDoctor.exe") { throw 'Uninstall left files behind' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: self-test
+          path: |
+            ${{ runner.temp }}/self-test/*.png
+            ${{ runner.temp }}/self-test/sonuc.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-doctor
+          path: |
+            dist/PC-Doctor-Setup.exe
+            dist/PC-Doctor-Portable.zip
+            dist/SHA256SUMS.txt

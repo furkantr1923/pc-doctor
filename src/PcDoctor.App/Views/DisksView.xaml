@@ -1,0 +1,26 @@
+<UserControl x:Class="PcDoctor.App.Views.DisksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <Border Style="{StaticResource Note}" Margin="0,0,0,14" Visibility="{Binding Note, Converter={StaticResource ShowIf}}"><TextBlock Style="{StaticResource Muted}" Text="{Binding Note}"/></Border>
+    <ItemsControl ItemsSource="{Binding Disks}"><ItemsControl.ItemTemplate><DataTemplate>
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
+        <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><c:Icon Kind="{Binding Disk.Health, Converter={StaticResource SeverityIcon}}" Foreground="{Binding Disk.Health, Converter={StaticResource SeverityBrush}}" Margin="0,0,8,0"/><TextBlock Style="{StaticResource Strong}" Text="{Binding Disk.HealthText}" VerticalAlignment="Center"/></StackPanel>
+          <TextBlock Style="{StaticResource H2}"><Run Text="{Binding Disk.Model, Mode=OneWay}"/></TextBlock></DockPanel>
+        <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,8"><Run Text="{Binding Disk.Kind, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Disk.Bus, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Size, Mode=OneWay}"/></TextBlock>
+        <ItemsControl ItemsSource="{Binding Smart}" ItemTemplate="{StaticResource KeyValueRow}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AutoGrid MinItemWidth="340" Gap="4" MaxColumns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
+        <DockPanel Visibility="{Binding CanDetail, Converter={StaticResource ShowIf}}"><c:Btn DockPanel.Dock="Right" Icon="Admin" Content="Ayrıntılı oku" Margin="14,0,0,0" Command="{Binding DataContext.ReadDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Disk.SmartNote}" VerticalAlignment="Center"/></DockPanel>
+      </StackPanel></Border>
+    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    <Border Style="{StaticResource Card}"><StackPanel>
+      <DockPanel Margin="0,0,0,4"><c:Btn DockPanel.Dock="Right" Icon="External" Content="Windows Depolama" Command="{Binding OpenActionCommand}" CommandParameter="ms-settings:storagesense"/><TextBlock Style="{StaticResource H2}" Text="Bölümler" VerticalAlignment="Center"/></DockPanel>
+      <ItemsControl ItemsSource="{Binding Volumes}"><ItemsControl.ItemTemplate><DataTemplate>
+        <Grid Margin="0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel><DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="{Binding Text}"/><TextBlock Style="{StaticResource Strong}" Text="{Binding Title}"/></DockPanel><ProgressBar Value="{Binding Percent, Mode=OneWay}" Height="8" Margin="0,8,0,0" Foreground="{Binding Severity, Converter={StaticResource SeverityBrush}}"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="18,0,0,0"><c:Btn Content="Büyük dosyaları bul" Margin="0,0,8,0" Command="{Binding DataContext.FindLargeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/><c:Btn Icon="Zap" Content="İyileştir" Command="{Binding DataContext.OptimizeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel>
+        </Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel></Border>
+    <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Style="{StaticResource H2}" Text="Bakım önerileri"/><ItemsControl ItemsSource="{Binding Advice}" ItemTemplate="{StaticResource FindingRow}"/></StackPanel></Border>
+  </StackPanel>
+</UserControl>

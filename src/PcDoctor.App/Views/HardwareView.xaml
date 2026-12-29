@@ -1,0 +1,67 @@
+<UserControl x:Class="PcDoctor.App.Views.HardwareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <ListBox Style="{StaticResource Tabs}" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab}"/>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <CheckBox Content="İzleme" IsChecked="{Binding MonitoringEnabled}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+              <TextBlock Style="{StaticResource Muted}" Text="Yenileme (sn)" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <ComboBox ItemsSource="{Binding RefreshChoices}" SelectedItem="{Binding RefreshSeconds}" MinWidth="68" Margin="0,0,12,0"/>
+              <ComboBox ItemsSource="{Binding WindowChoices}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Window}"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Toggles}" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <CheckBox Style="{StaticResource Tick}" IsChecked="{Binding IsOn}" Margin="0,4,18,4"><TextBlock Text="{Binding Name}" Foreground="{Binding BrushKey, Converter={StaticResource BrushOf}}" FontWeight="Medium"/></CheckBox>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+          <c:TraceChart Height="270" Series="{Binding Chart}" Capacity="{Binding Window}" ShowAxis="True" SecondsPerPoint="{Binding RefreshSeconds}" GridBrush="{DynamicResource Brush.Line}" LabelBrush="{DynamicResource Brush.Muted}"/>
+          <WrapPanel Margin="0,14,0,0">
+            <c:Btn Icon="Mini" Content="Mini paneli aç" Command="{Binding OpenMiniCommand}" Margin="0,0,8,0"/>
+            <c:Btn Icon="Download" Content="Geçmişi CSV olarak kaydet" Command="{Binding ExportCommand}" Margin="0,0,8,0"/>
+            <c:Btn Style="{StaticResource Quiet}" Content="Geçmişi temizle" Command="{Binding ClearHistoryCommand}"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Note}" Margin="0,14,0,0" Visibility="{Binding SensorNote, Converter={StaticResource ShowIf}}">
+        <DockPanel>
+          <c:Icon Kind="Info" Foreground="{DynamicResource Brush.Info}" VerticalAlignment="Top" Margin="0,1,12,0"/>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="14,0,0,0">
+            <c:Btn Icon="Admin" Content="Yönetici olarak aç" Command="{Binding RestartElevatedCommand}" Visibility="{Binding NeedsElevation, Converter={StaticResource ShowIf}}"/>
+            <c:Btn Icon="External" Content="pawnio.eu" Command="{Binding OpenActionCommand}" CommandParameter="https://pawnio.eu/" Margin="8,0,0,0" Visibility="{Binding NeedsDriver, Converter={StaticResource ShowIf}}"/>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Muted}" Text="{Binding SensorNote}" VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
+      <c:AutoGrid MinItemWidth="215" Margin="0,14,0,0">
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="İşlemci"/><TextBlock Style="{StaticResource Readout}" Text="{Binding Live.Cpu.Text}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Live.Frequency}"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="İşlemci sıcaklığı"/><TextBlock Style="{StaticResource Readout}" Text="{Binding Live.CpuTemp.Text}"/><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding Live.CpuTemp.Note}"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="Ekran kartı"/><TextBlock Style="{StaticResource Readout}" Text="{Binding Live.Gpu.Text}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Live.GpuMemory, StringFormat='Ekran belleği: {0}'}"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="Ekran kartı sıcaklığı"/><TextBlock Style="{StaticResource Readout}" Text="{Binding Live.GpuTemp.Text}"/><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding Live.GpuTemp.Note}"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="Bellek"/><TextBlock Style="{StaticResource Readout}" Text="{Binding Live.Ram.Text}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Live.Memory}"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="Disk etkinliği"/><TextBlock Style="{StaticResource Readout}" Text="{Binding Live.Disk.Text}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Live.DiskRate}"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="Fan"/><TextBlock Style="{StaticResource Readout}" Text="{Binding Live.Fan}"/><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="Dizüstülerin çoğu fan hızını dışarı vermez"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="Ağ trafiği"/><TextBlock Style="{StaticResource Strong}" Margin="0,8" Text="{Binding Live.NetworkRate}"/></StackPanel></Border>
+      </c:AutoGrid>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AutoGrid MinItemWidth="400" MaxColumns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate>
+          <Border Style="{StaticResource Card}"><StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8"><c:Icon Kind="{Binding Icon}" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0"/><TextBlock Style="{StaticResource H2}" Text="{Binding Title}"/></StackPanel>
+            <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource KeyValueRow}"/>
+          </StackPanel></Border>
+        </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

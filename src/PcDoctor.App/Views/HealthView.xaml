@@ -1,0 +1,32 @@
+<UserControl x:Class="PcDoctor.App.Views.HealthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <Border Style="{StaticResource Card}">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid Width="130" Height="130" Margin="4,4,28,4"><c:RingGauge Value="{Binding Score}" Stroke="{Binding Severity, Converter={StaticResource SeverityBrush}}" Track="{DynamicResource Brush.Line}"/><TextBlock Style="{StaticResource Readout}" FontSize="44" Text="{Binding ScoreText}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource H1}" FontSize="21" Text="{Binding Summary}"/>
+          <TextBlock Style="{StaticResource Muted}" Text="{Binding Time}" Margin="0,2,0,8"/>
+          <TextBlock Style="{StaticResource Muted}" Text="{x:Static vm:HealthViewModel.Explanation}" xmlns:vm="clr-namespace:PcDoctor.App.ViewModels" MaxWidth="640" HorizontalAlignment="Left"/>
+        </StackPanel>
+        <c:Btn Grid.Column="2" Style="{StaticResource Primary}" Icon="Scan" Content="Yeniden tara" Margin="20,0,0,0" Command="{Binding ScanCommand}" IsEnabled="{Binding IsIdle}"/>
+      </Grid>
+    </Border>
+    <ItemsControl ItemsSource="{Binding Categories}">
+      <ItemsControl.ItemTemplate><DataTemplate>
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Readout}" FontSize="22" Text="{Binding Score}" Foreground="{Binding Severity, Converter={StaticResource SeverityBrush}}"/>
+            <TextBlock Style="{StaticResource H2}" Text="{Binding Name}"/>
+            <TextBlock Style="{StaticResource Muted}" Text="{Binding Text}" Margin="12,3,0,0"/>
+          </DockPanel>
+          <ProgressBar Value="{Binding Score, Mode=OneWay}" Foreground="{Binding Severity, Converter={StaticResource SeverityBrush}}" Margin="0,10,0,6"/>
+          <ItemsControl ItemsSource="{Binding Findings}" ItemTemplate="{StaticResource FindingRow}"/>
+        </StackPanel></Border>
+      </DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

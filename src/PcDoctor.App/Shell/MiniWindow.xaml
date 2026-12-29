@@ -1,0 +1,16 @@
+<Window x:Class="PcDoctor.App.Shell.MiniWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:PcDoctor.App.Controls"
+        Title="PC Doctor Mini" Width="250" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        FontFamily="{StaticResource Font.Text}" Foreground="{DynamicResource Brush.Ink}" UseLayoutRounding="True">
+  <Border Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" CornerRadius="10" Padding="14,8,10,12">
+    <StackPanel>
+      <DockPanel><c:Btn DockPanel.Dock="Right" Style="{StaticResource Quiet}" Icon="Close" ToolTip="Mini paneli kapat" Click="OnClose"/><TextBlock Style="{StaticResource Strong}" Text="PC Doctor" VerticalAlignment="Center"/></DockPanel>
+      <ItemsControl ItemsSource="{Binding Vitals}" Margin="0,2,4,0"><ItemsControl.ItemTemplate><DataTemplate>
+        <Grid Height="32"><Grid.ColumnDefinitions><ColumnDefinition Width="76"/><ColumnDefinition/><ColumnDefinition Width="58"/></Grid.ColumnDefinitions>
+          <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding Name}" VerticalAlignment="Center"/><c:TraceChart Grid.Column="1" Series="{Binding Trace}" Capacity="40" Margin="0,5" GridBrush="{DynamicResource Brush.Line}"/>
+          <TextBlock Grid.Column="2" Style="{StaticResource Readout}" FontSize="17" Text="{Binding Short}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{Binding BrushKey, Converter={StaticResource BrushOf}}"/></Grid>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      <DockPanel Margin="0,6,4,0"><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="İşlemci ısısı"/><TextBlock Style="{StaticResource Strong}" FontSize="12.5" Text="{Binding CpuTemp.Text}" TextAlignment="Right"/></DockPanel>
+      <DockPanel Margin="0,3,4,0"><TextBlock Style="{StaticResource Muted}" FontSize="12" Text="Ekran kartı ısısı"/><TextBlock Style="{StaticResource Strong}" FontSize="12.5" Text="{Binding GpuTemp.Text}" TextAlignment="Right"/></DockPanel>
+    </StackPanel>
+  </Border>
+</Window>

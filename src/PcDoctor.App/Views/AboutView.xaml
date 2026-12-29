@@ -1,0 +1,11 @@
+<UserControl x:Class="PcDoctor.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel Width="760" HorizontalAlignment="Left">
+    <StackPanel Orientation="Horizontal"><Image Source="pack://application:,,,/PCDoctor;component/Assets/logo.png" Width="92" Height="92" RenderOptions.BitmapScalingMode="HighQuality"/><StackPanel VerticalAlignment="Center" Margin="22,0,0,0"><TextBlock Style="{StaticResource H1}" FontSize="30" Text="PC Doctor"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Version, StringFormat='Sürüm {0}'}"/></StackPanel></StackPanel>
+    <TextBlock Style="{StaticResource Text}" FontSize="14.5" LineHeight="23" Margin="0,20,0,0" Text="Windows bilgisayarının sağlığını izler, sorunları anlaşılır dille açıklar ve bakımı güvenli yapar. Uydurma değer göstermez: tahminleri “≈” ile işaretler, ölçülemeyen değer için “Desteklenmiyor” yazar."/>
+    <Border Style="{StaticResource Card}" Margin="0,20,0,0"><StackPanel><TextBlock Style="{StaticResource Muted}" Text="Geliştirici"/><TextBlock Style="{StaticResource H2}" Text="Furkan Baykal"/><TextBlock Style="{StaticResource Muted}" Text="© 2026 Furkan Baykal. Tüm hakları saklıdır." Margin="0,8,0,0"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Runtime}"/></StackPanel></Border>
+    <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Style="{StaticResource H2}" Text="Kullanılan açık kaynak bileşenler" Margin="0,0,0,6"/><ItemsControl ItemsSource="{Binding Libraries}"><ItemsControl.ItemTemplate><DataTemplate><Grid Margin="0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Style="{StaticResource Text}" Text="{Binding Key}"/><TextBlock Grid.Column="1" Style="{StaticResource Muted}" Text="{Binding Value}"/></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Border>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>PCDoctor</AssemblyName>
+    <RootNamespace>PcDoctor.App</RootNamespace>
+    <ApplicationIcon>Assets\pcdoctor.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>PC Doctor</AssemblyTitle>
+    <Description>Windows bilgisayar sağlığı, tanılama, bakım ve izleme uygulaması</Description>
+    <SelfContained>false</SelfContained>
+    <TieredPGO>true</TieredPGO>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <NoWarn>$(NoWarn);WFO0003;MVVMTK0045</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PcDoctor.Core\PcDoctor.Core.csproj" />
+    <ProjectReference Include="..\PcDoctor.Windows\PcDoctor.Windows.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Collections.ObjectModel" />
+    <Using Include="CommunityToolkit.Mvvm.ComponentModel" />
+    <Using Include="CommunityToolkit.Mvvm.Input" />
+    <Using Include="PcDoctor.App.Shell" />
+    <Using Include="PcDoctor.Core.Common" />
+    <Using Include="PcDoctor.Core.Models" />
+    <Using Include="PcDoctor.Core.Settings" />
+    <Using Include="PcDoctor.Windows.Hardware" />
+    <Using Include="PcDoctor.Windows.Interop" />
+    <Using Include="PcDoctor.Windows.Services" />
+    <!-- Uzun süre tepside çalışan uygulama için belleği daha sıkı tut. -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+    <Resource Include="Assets\pcdoctor.ico" />
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <!-- TraceEvent paketi üç mimarinin yerel dosyalarını getirir; x64 dağıtımda diğerleri gereksizdir. -->
+  <Target Name="TrimPublish" AfterTargets="Publish">
+    <RemoveDir Directories="$(PublishDir)arm64;$(PublishDir)x86" />
+    <Delete Files="$(PublishDir)amd64\msdia140.dll" />
+    <Copy SourceFiles="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" DestinationFolder="$(PublishDir)" />
+  </Target>
+</Project>

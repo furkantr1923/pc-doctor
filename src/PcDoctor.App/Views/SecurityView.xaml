@@ -1,0 +1,52 @@
+<UserControl x:Class="PcDoctor.App.Views.SecurityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PcDoctor.App.Controls">
+  <StackPanel>
+    <ListBox Style="{StaticResource Tabs}" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab}"/>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><c:Btn Icon="Refresh" Content="Yenile" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsIdle}" Margin="0,0,10,0"/><c:Btn Icon="External" Content="Windows Güvenliği" Command="{Binding OpenActionCommand}" CommandParameter="windowsdefender:"/></StackPanel>
+        <c:Icon Kind="{Binding HeadlineSeverity, Converter={StaticResource SeverityIcon}}" Foreground="{Binding HeadlineSeverity, Converter={StaticResource SeverityBrush}}" Size="28" Margin="0,0,14,0"/><TextBlock Style="{StaticResource H1}" FontSize="21" Text="{Binding Headline}" VerticalAlignment="Center"/></DockPanel></Border>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,8"><ItemsControl ItemsSource="{Binding Checks}"><ItemsControl.ItemTemplate><DataTemplate>
+        <Grid Margin="0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="92"/></Grid.ColumnDefinitions>
+          <c:Icon Kind="{Binding Severity, Converter={StaticResource SeverityIcon}}" Foreground="{Binding Severity, Converter={StaticResource SeverityBrush}}" VerticalAlignment="Top" Margin="0,1,12,0"/>
+          <StackPanel Grid.Column="1"><TextBlock Style="{StaticResource Strong}" Text="{Binding Title}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Explanation}"/></StackPanel>
+          <TextBlock Grid.Column="2" Style="{StaticResource Strong}" Text="{Binding State}" VerticalAlignment="Center" Margin="14,0"/>
+          <c:Btn Grid.Column="3" Style="{StaticResource Quiet}" Content="Ayarı aç" HorizontalAlignment="Right" Visibility="{Binding SettingsUri, Converter={StaticResource ShowIf}}" Command="{Binding DataContext.OpenActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding SettingsUri}"/>
+        </Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Border>
+      <Border Style="{StaticResource Note}" Margin="0,14,0,0"><TextBlock Style="{StaticResource Muted}" Text="PC Doctor bir virüsten koruma programı değildir ve onun yerini tutmaz. Taramaları Microsoft Defender yapar; bu ekran durumu gösterir ve doğru ayara götürür."/></Border>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <c:AutoGrid MinItemWidth="250" IsEnabled="{Binding IsIdle}">
+        <Border Style="{StaticResource Card}"><DockPanel><c:Btn DockPanel.Dock="Bottom" Style="{StaticResource Primary}" Content="Hızlı tara" Command="{Binding QuickScanCommand}" Margin="0,14,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="Hızlı tarama"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="Zararlıların en çok yerleştiği konumlar. Genellikle birkaç dakika."/></StackPanel></DockPanel></Border>
+        <Border Style="{StaticResource Card}"><DockPanel><c:Btn DockPanel.Dock="Bottom" Content="Tam tara" Command="{Binding FullScanCommand}" Margin="0,14,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="Tam tarama"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="Bütün diskler. Saatler sürebilir, iptal edilebilir."/></StackPanel></DockPanel></Border>
+        <Border Style="{StaticResource Card}"><DockPanel><c:Btn DockPanel.Dock="Bottom" Icon="FolderOpen" Content="Klasör seç ve tara" Command="{Binding CustomScanCommand}" Margin="0,14,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="Özel tarama"/><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="Yalnızca seçtiğin klasör ya da USB bellek."/></StackPanel></DockPanel></Border>
+      </c:AutoGrid>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Visibility="{Binding ScanResult, Converter={StaticResource ShowIf}}"><DockPanel><c:Icon Kind="{Binding ScanSeverity, Converter={StaticResource SeverityIcon}}" Foreground="{Binding ScanSeverity, Converter={StaticResource SeverityBrush}}" Margin="0,0,12,0"/><TextBlock Style="{StaticResource Strong}" Text="{Binding ScanResult}"/></DockPanel></Border>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Style="{StaticResource H2}" Text="Tehdit geçmişi"/><TextBlock Style="{StaticResource Muted}" Text="{Binding ThreatText}" Margin="0,2,0,8"/>
+        <DataGrid ItemsSource="{Binding Threats}" Visibility="{Binding Threats, Converter={StaticResource ShowIf}}"><DataGrid.Columns><DataGridTextColumn Header="Tehdit" Binding="{Binding Name}" Width="1.5*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Önem" Binding="{Binding Severity}" Width="90" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Tarih" Binding="{Binding Detected, Converter={StaticResource Date}, ConverterParameter=saat}" Width="140" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Konum" Binding="{Binding Resource}" Width="2*" ElementStyle="{StaticResource CellMuted}"/></DataGrid.Columns></DataGrid></StackPanel></Border>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="2"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><DockPanel><c:Btn DockPanel.Dock="Right" Style="{StaticResource Primary}" Icon="File" Content="Dosya seç" Command="{Binding PickFileCommand}" IsEnabled="{Binding IsIdle}" Margin="14,0,0,0"/><StackPanel><TextBlock Style="{StaticResource H2}" Text="Şüphelendiğin dosyayı incele"/><TextBlock Style="{StaticResource Muted}" Text="Dosya çalıştırılmaz ve hiçbir yere gönderilmez. İmza, özet değeri, gerçek tür ve şüpheli özellikler gösterilir."/></StackPanel></DockPanel></Border>
+      <StackPanel Visibility="{Binding Inspection, Converter={StaticResource ShowIf}}">
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel>
+          <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding IsIdle}"><c:Btn Icon="ShieldCheck" Content="Defender ile tara" Command="{Binding ScanFileCommand}" Margin="0,0,10,0"/><c:Btn Style="{StaticResource Danger}" Icon="Lock" Content="Karantinaya al" Command="{Binding QuarantineFileCommand}"/></StackPanel>
+            <c:Icon Kind="{Binding VerdictSeverity, Converter={StaticResource SeverityIcon}}" Foreground="{Binding VerdictSeverity, Converter={StaticResource SeverityBrush}}" Size="22" Margin="0,0,12,0"/><TextBlock Style="{StaticResource H2}" Text="{Binding Verdict}" VerticalAlignment="Center"/></DockPanel>
+          <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" Text="Bu bir zararlı yazılım teşhisi değildir; kesin sonuç için Defender ile tara."/>
+          <ItemsControl ItemsSource="{Binding Inspection.Signs}" ItemTemplate="{StaticResource FindingRow}" Margin="0,4,0,0"/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0"><ItemsControl ItemsSource="{Binding FileFacts}" ItemTemplate="{StaticResource KeyValueRow}"/></Border>
+      </StackPanel>
+    </StackPanel>
+    <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tab}" Value="3"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource H2}" Text="PC Doctor karantinası"/><TextBlock Style="{StaticResource Muted}" Margin="0,2,0,8" Text="Yalnızca senin elle taşıdığın dosyalar burada durur. Defender'ın kendi karantinası ayrıdır ve Windows Güvenliği'nden yönetilir."/>
+        <TextBlock Style="{StaticResource Text}" Text="Karantina boş." Visibility="{Binding Quarantine, Converter={StaticResource ShowIf}, ConverterParameter=ters}"/>
+        <DataGrid ItemsSource="{Binding Quarantine}" Visibility="{Binding Quarantine, Converter={StaticResource ShowIf}}"><DataGrid.Columns><DataGridTextColumn Header="Dosya" Binding="{Binding FileName}" Width="*" ElementStyle="{StaticResource Cell}"/><DataGridTextColumn Header="Özgün konum" Binding="{Binding OriginalPath}" Width="2*" ElementStyle="{StaticResource CellMuted}"/><DataGridTextColumn Header="Boyut" Binding="{Binding Size, Converter={StaticResource Bytes}}" Width="90" ElementStyle="{StaticResource CellNum}"/><DataGridTextColumn Header="Tarih" Binding="{Binding QuarantinedAt, Converter={StaticResource Date}, ConverterParameter=saat}" Width="140" ElementStyle="{StaticResource CellMuted}"/>
+          <DataGridTemplateColumn Width="190"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><c:Btn Style="{StaticResource Quiet}" Content="Geri yükle" Command="{Binding DataContext.RestoreQuarantineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/><c:Btn Style="{StaticResource Quiet}" Foreground="{DynamicResource Brush.Bad}" Content="Kalıcı sil" Command="{Binding DataContext.PurgeQuarantineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn></DataGrid.Columns></DataGrid></StackPanel></Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>
