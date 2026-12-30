@@ -3,7 +3,7 @@
 ## Kurulum
 
 1. `PC-Doctor-Setup.exe` dosyasını aç, sihirbazı izle.
-2. Program imzasız olduğu için Windows SmartScreen uyarabilir. Dosyayı bu depodan indirdiysen **Ek bilgi → Yine de çalıştır**'ı seç.
+2. Program imzasız olduğu için Windows SmartScreen uyarabilir. Dosyayı geliştiriciden aldıysan **Ek bilgi → Yine de çalıştır**'ı seç.
 3. Kaldırmak için: **Ayarlar → Uygulamalar → PC Doctor**.
 
 ## İlk adım

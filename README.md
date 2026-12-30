@@ -1,5 +1,6 @@
 <p align="center"><img src="assets/logo.png" width="112" alt="PC Doctor icon"></p>
 <h1 align="center">PC Doctor</h1>
+<p align="center"><a href="https://github.com/furkantr1923/pc-doctor/actions/workflows/windows.yml"><img src="https://github.com/furkantr1923/pc-doctor/actions/workflows/windows.yml/badge.svg" alt="Windows build and test"></a></p>
 <p align="center">Windows PC health, diagnostics, maintenance and live monitoring. Real measurements only.</p>
 
 ![Overview screen](docs/screenshots/genel-bakis.png)
@@ -26,6 +27,8 @@ Its main rule: **never invent a number.** A missing sensor is shown as “Destek
 | **Network** | Step-by-step connection diagnosis, ping, DNS, internet speed test |
 | **Reports** | PDF, HTML and TXT |
 
+<p align="center"><img src="docs/screenshots/tanilama.png" width="49%" alt="Diagnostics"> <img src="docs/screenshots/onay-penceresi.png" width="49%" alt="Confirmation dialog"></p>
+
 ## Safety by design
 
 - Cleanup works from an **allow-list** of folders. Every file is re-checked right before deletion: inside the allowed root, no symlink or junction, unchanged since the preview.
@@ -37,7 +40,9 @@ Its main rule: **never invent a number.** A missing sensor is shown as “Destek
 
 ## Installation
 
-1. Download `PC-Doctor-Setup.exe` from [Releases](../../releases).
+The installer is shared on request, see [License](#license).
+
+1. Get `PC-Doctor-Setup.exe` from the author.
 2. Run it and follow the wizard. .NET is included, nothing else is needed.
 3. The installer is not code-signed, so SmartScreen may warn. Compare the file with `SHA256SUMS.txt` if in doubt.
 
